@@ -1,0 +1,209 @@
+{
+  "app": {
+    "name": "VidyaERP",
+    "tagline": "શાળા વ્યવસ્થાપન પ્રણાલી"
+  },
+  "common": {
+    "loading": "લોડ થઈ રહ્યું છે...",
+    "empty": "કોઈ ડેટા ઉપલબ્ધ નથી",
+    "error": "કંઈક ખોટું થયું",
+    "retry": "ફરી પ્રયાસ કરો",
+    "close": "બંધ કરો",
+    "cancel": "રદ કરો",
+    "save": "સાચવો",
+    "more": "વધુ",
+    "menu": "મેનુ",
+    "search": "શોધો",
+    "language": "ભાષા",
+    "profile": "પ્રોફાઇલ",
+    "settings": "સેટિંગ્સ",
+    "logout": "સાઇન આઉટ",
+    "collapseSidebar": "સાઇડબાર સંકોચો",
+    "expandSidebar": "સાઇડબાર વિસ્તારો"
+  },
+  "languages": {
+    "en": "English",
+    "hi": "हिन्दी",
+    "gu": "ગુજરાતી",
+    "mr": "मराठी"
+  },
+  "roles": {
+    "admin": "એડમિનિસ્ટ્રેટર",
+    "teacher": "શિક્ષક",
+    "student": "વિદ્યાર્થી",
+    "parent": "વાલી",
+    "staff": "સ્ટાફ"
+  },
+  "nav": {
+    "dashboard": "ડેશબોર્ડ",
+    "students": "વિદ્યાર્થીઓ",
+    "teachers": "શિક્ષકો",
+    "classes": "વર્ગો",
+    "attendance": "હાજરી",
+    "fees": "ફી",
+    "exams": "પરીક્ષાઓ",
+    "notices": "સૂચનાઓ",
+    "settings": "સેટિંગ્સ",
+    "timetable": "સમયપત્રક",
+    "assignments": "અસાઇનમેન્ટ",
+    "results": "પરિણામો",
+    "children": "મારા બાળકો",
+    "transport": "પરિવહન",
+    "library": "પુસ્તકાલય",
+    "tasks": "કાર્યો",
+    "admissions": "પ્રવેશ",
+    "parents": "વાલીઓ",
+    "staff": "સ્ટાફ",
+    "leave": "રજા",
+    "payroll": "પગાર",
+    "reports": "અહેવાલો",
+    "homework": "હોમવર્ક",
+    "marks": "માર્ક્સ એન્ટ્રી",
+    "salary": "મારો પગાર",
+    "profile": "પ્રોફાઇલ",
+    "enquiries": "પૂછપરછ"
+  },
+  "login": {
+    "title": "તમારા ખાતામાં સાઇન ઇન કરો",
+    "subtitle": "આગળ વધવા માટે તમારી શાળાની વિગતો દાખલ કરો",
+    "loginId": "લોગિન આઈડી",
+    "loginIdPlaceholder": "દા.ત. ADM-1001 અથવા ઇમેઇલ",
+    "password": "પાસવર્ડ",
+    "passwordPlaceholder": "તમારો પાસવર્ડ દાખલ કરો",
+    "showPassword": "પાસવર્ડ બતાવો",
+    "hidePassword": "પાસવર્ડ છુપાવો",
+    "signIn": "સાઇન ઇન કરો",
+    "signingIn": "સાઇન ઇન થઈ રહ્યું છે...",
+    "demoTitle": "ડેમો મોડ — ઝડપી ભૂમિકા પ્રવેશ",
+    "demoSubtitle": "પોર્ટલ જોવા માટે ભૂમિકા પસંદ કરો",
+    "errors": {
+      "loginIdRequired": "કૃપા કરીને તમારું લોગિન આઈડી દાખલ કરો",
+      "passwordRequired": "કૃપા કરીને તમારો પાસવર્ડ દાખલ કરો",
+      "passwordMin": "પાસવર્ડ ઓછામાં ઓછા 6 અક્ષરોનો હોવો જોઈએ"
+    },
+    "success": "સફળતાપૂર્વક સાઇન ઇન થયું"
+  },
+  "shell": {
+    "placeholderTitle": "{role} પોર્ટલ",
+    "placeholderSubtitle": "ફાઉન્ડેશન શેલ તૈયાર છે. ડેશબોર્ડ સામગ્રી આગળના તબક્કામાં ઉમેરવામાં આવશે."
+  },
+  "adminModules": {
+    "timetable": {
+      "title": "સમયપત્રક નિર્માતા",
+      "subtitle": "શિક્ષક ક્લેશ ચેતવણી સાથે વર્ગ મુજબ સમયપત્રક બનાવો",
+      "selectClass": "વર્ગ અને વિભાગ",
+      "assignPeriod": "પીરિયડ સોંપો",
+      "clashWarning": "શિક્ષક ક્લેશ: {teacher} પહેલેથી જ {time} પર {otherClass} માં સોંપાયેલ છે.",
+      "period": "પીરિયડ / સમય",
+      "subject": "વિષય",
+      "teacher": "શિક્ષક",
+      "room": "રૂમ",
+      "action": "ક્રિયા",
+      "edit": "ફેરફાર",
+      "saved": "સમયપત્રક અપડેટ થયું"
+    },
+    "attendance": {
+      "title": "હાજરી",
+      "subtitle": "વિદ્યાર્થી અને કર્મચારી હાજરી તેમજ માસિક અહેવાલ જુઓ",
+      "studentsTab": "વિદ્યાર્થી હાજરી",
+      "employeesTab": "કર્મચારી હાજરી",
+      "reportTab": "માસિક અહેવાલ",
+      "date": "તારીખ",
+      "classFilter": "વર્ગ",
+      "roleFilter": "ભૂમિકા",
+      "allClasses": "બધા વર્ગો",
+      "allRoles": "બધી ભૂમિકાઓ",
+      "present": "હાજર",
+      "absent": "ગેરહાજર",
+      "rate": "ટકાવારી"
+    },
+    "fees": {
+      "title": "ફી વ્યવસ્થાપન",
+      "subtitle": "ફી માળખું, ઇન્વોઇસ, ચુકવણી, બાકી ફી અને રસીદો મેનેજ કરો",
+      "structuresTab": "ફી માળખું",
+      "invoicesTab": "ઇન્વોઇસ અને ચુકવણી",
+      "duesTab": "બાકી ફી",
+      "receiptsTab": "રસીદો",
+      "collect": "વસૂલ કરો",
+      "viewReceipt": "રસીદ",
+      "receiptTitle": "ચુકવણી રસીદ",
+      "collected": "ફી વસૂલ થઈ"
+    },
+    "exams": {
+      "title": "પરીક્ષા અને પરિણામ",
+      "subtitle": "પરીક્ષા શેડ્યૂલ કરો, માર્ક્સ સ્થિતિ જુઓ, પરિણામ પ્રકાશિત કરો અને રિપોર્ટ કાર્ડ જુઓ",
+      "scheduleTab": "પરીક્ષા સમયપત્રક",
+      "marksTab": "માર્ક્સ સ્થિતિ",
+      "publishTab": "પરિણામ પ્રકાશન",
+      "reportCardTab": "રિપોર્ટ કાર્ડ",
+      "createExam": "પરીક્ષા બનાવો",
+      "publish": "પ્રકાશિત કરો",
+      "published": "પરિણામ પ્રકાશિત થયું",
+      "viewReportCard": "રિપોર્ટ કાર્ડ જુઓ"
+    },
+    "notices": {
+      "title": "સૂચનાઓ",
+      "subtitle": "ભૂમિકાઓ અને વર્ગો માટે સૂચનાઓ બનાવો અને પ્રકાશિત કરો",
+      "createNotice": "સૂચના બનાવો",
+      "noticeTitle": "શીર્ષક",
+      "audienceRoles": "લક્ષિત ભૂમિકાઓ",
+      "audienceClasses": "લક્ષિત વર્ગો",
+      "publishDate": "પ્રકાશન તારીખ",
+      "summary": "સંદેશ",
+      "published": "સૂચના પ્રકાશિત થઈ"
+    },
+    "leave": {
+      "title": "રજા વિનંતીઓ",
+      "subtitle": "શિક્ષક અને સ્ટાફની રજા વિનંતીઓ મંજૂર અથવા નામંજૂર કરો",
+      "approved": "રજા મંજૂર થઈ",
+      "rejected": "રજા નામંજૂર થઈ"
+    },
+    "library": {
+      "title": "પુસ્તકાલય વ્યવસ્થાપન",
+      "subtitle": "પુસ્તક સૂચિ અને વિદ્યાર્થી ઇશ્યૂ/રિટર્ન રેકોર્ડ મેનેજ કરો",
+      "catalogTab": "પુસ્તક સૂચિ",
+      "issueTab": "ઇશ્યૂ / રિટર્ન",
+      "addBook": "પુસ્તક ઉમેરો",
+      "issueBook": "પુસ્તક ઇશ્યૂ કરો",
+      "returnBook": "પરત કરો"
+    },
+    "transport": {
+      "title": "પરિવહન વ્યવસ્થાપન",
+      "subtitle": "બસ રૂટ, વાહનો, ડ્રાઇવર અને રૂટ સ્થિતિ મેનેજ કરો",
+      "addRoute": "રૂટ ઉમેરો",
+      "toggleStatus": "સ્થિતિ બદલો"
+    },
+    "payroll": {
+      "title": "પગાર વ્યવસ્થાપન",
+      "subtitle": "પગાર માળખું અને માસિક પગાર સ્લિપ મેનેજ કરો",
+      "structuresTab": "પગાર માળખું",
+      "payslipsTab": "માસિક પગાર સ્લિપ",
+      "process": "પ્રોસેસ કરો",
+      "viewPayslip": "પગાર સ્લિપ",
+      "processed": "પગાર પ્રોસેસ થયો"
+    },
+    "reports": {
+      "title": "અહેવાલો",
+      "subtitle": "હાજરી, ફી વસૂલાત અને પરિણામ સારાંશ",
+      "exportCsv": "CSV નિકાસ કરો",
+      "exportPdf": "PDF નિકાસ કરો",
+      "exported": "અહેવાલ નિકાસ થયો"
+    },
+    "settings": {
+      "title": "સેટિંગ્સ",
+      "subtitle": "શાળા પ્રોફાઇલ, શૈક્ષણિક વર્ષ, ભાષા અને વપરાશકર્તા ઍક્સેસ ગોઠવો",
+      "profileTab": "શાળા પ્રોફાઇલ",
+      "usersTab": "વપરાશકર્તા ઍક્સેસ",
+      "schoolName": "શાળાનું નામ",
+      "logo": "શાળાનો લોગો",
+      "academicYear": "શૈક્ષણિક વર્ષ",
+      "defaultLanguage": "ડિફોલ્ટ ભાષા",
+      "saveSettings": "સેટિંગ્સ સાચવો",
+      "saved": "સેટિંગ્સ સાચવવામાં આવી",
+      "block": "બ્લોક કરો",
+      "unblock": "અનબ્લોક કરો",
+      "resetPassword": "પાસવર્ડ રીસેટ",
+      "passwordResetSent": "પાસવર્ડ રીસેટ લિંક મોકલવામાં આવી"
+    }
+  }
+}

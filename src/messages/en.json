@@ -1,0 +1,209 @@
+{
+  "app": {
+    "name": "VidyaERP",
+    "tagline": "School Management System"
+  },
+  "common": {
+    "loading": "Loading...",
+    "empty": "No data available",
+    "error": "Something went wrong",
+    "retry": "Retry",
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save",
+    "more": "More",
+    "menu": "Menu",
+    "search": "Search",
+    "language": "Language",
+    "profile": "Profile",
+    "settings": "Settings",
+    "logout": "Sign out",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar"
+  },
+  "languages": {
+    "en": "English",
+    "hi": "हिन्दी",
+    "gu": "ગુજરાતી",
+    "mr": "मराठी"
+  },
+  "roles": {
+    "admin": "Administrator",
+    "teacher": "Teacher",
+    "student": "Student",
+    "parent": "Parent",
+    "staff": "Staff"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "students": "Students",
+    "teachers": "Teachers",
+    "classes": "Classes",
+    "attendance": "Attendance",
+    "fees": "Fees",
+    "exams": "Exams",
+    "notices": "Notices",
+    "settings": "Settings",
+    "timetable": "Timetable",
+    "assignments": "Assignments",
+    "results": "Results",
+    "children": "My Children",
+    "transport": "Transport",
+    "library": "Library",
+    "tasks": "Tasks",
+    "admissions": "Admissions",
+    "parents": "Parents",
+    "staff": "Staff",
+    "leave": "Leave",
+    "payroll": "Payroll",
+    "reports": "Reports",
+    "homework": "Homework",
+    "marks": "Marks Entry",
+    "salary": "My Salary",
+    "profile": "Profile",
+    "enquiries": "Enquiries"
+  },
+  "login": {
+    "title": "Sign in to your account",
+    "subtitle": "Enter your school credentials to continue",
+    "loginId": "Login ID",
+    "loginIdPlaceholder": "e.g. ADM-1001 or email",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "signIn": "Sign in",
+    "signingIn": "Signing in...",
+    "demoTitle": "Demo Mode — Quick Role Access",
+    "demoSubtitle": "Select a role to preview its portal",
+    "errors": {
+      "loginIdRequired": "Please enter your Login ID",
+      "passwordRequired": "Please enter your password",
+      "passwordMin": "Password must be at least 6 characters"
+    },
+    "success": "Signed in successfully"
+  },
+  "shell": {
+    "placeholderTitle": "{role} Portal",
+    "placeholderSubtitle": "Foundation shell is ready. Dashboard content will be added in the next phase."
+  },
+  "adminModules": {
+    "timetable": {
+      "title": "Timetable Builder",
+      "subtitle": "Build class-wise schedules with automatic teacher clash detection",
+      "selectClass": "Class & Section",
+      "assignPeriod": "Assign Period",
+      "clashWarning": "Teacher Clash: {teacher} is already assigned to {otherClass} at {time}.",
+      "period": "Period / Time",
+      "subject": "Subject",
+      "teacher": "Teacher",
+      "room": "Room",
+      "action": "Action",
+      "edit": "Edit",
+      "saved": "Timetable updated"
+    },
+    "attendance": {
+      "title": "Attendance",
+      "subtitle": "Track student & employee attendance and monthly reports",
+      "studentsTab": "Student Attendance",
+      "employeesTab": "Employee Attendance",
+      "reportTab": "Monthly Report",
+      "date": "Date",
+      "classFilter": "Class",
+      "roleFilter": "Role",
+      "allClasses": "All Classes",
+      "allRoles": "All Roles",
+      "present": "Present",
+      "absent": "Absent",
+      "rate": "Rate"
+    },
+    "fees": {
+      "title": "Fees Management",
+      "subtitle": "Manage fee structures, invoices, payments, pending dues, and receipts",
+      "structuresTab": "Fee Structures",
+      "invoicesTab": "Invoices & Payments",
+      "duesTab": "Pending Dues",
+      "receiptsTab": "Receipts",
+      "collect": "Collect",
+      "viewReceipt": "Receipt",
+      "receiptTitle": "Payment Receipt",
+      "collected": "Fee collected"
+    },
+    "exams": {
+      "title": "Exams & Results",
+      "subtitle": "Schedule exams, track marks status, publish results, and view report cards",
+      "scheduleTab": "Exam Schedule",
+      "marksTab": "Marks Status",
+      "publishTab": "Publish Results",
+      "reportCardTab": "Report Card",
+      "createExam": "Create Exam",
+      "publish": "Publish",
+      "published": "Results published",
+      "viewReportCard": "View Report Card"
+    },
+    "notices": {
+      "title": "Notices",
+      "subtitle": "Create and publish notices for specific roles and classes",
+      "createNotice": "Create Notice",
+      "noticeTitle": "Title",
+      "audienceRoles": "Audience Roles",
+      "audienceClasses": "Target Classes",
+      "publishDate": "Publish Date",
+      "summary": "Message",
+      "published": "Notice published"
+    },
+    "leave": {
+      "title": "Leave Requests",
+      "subtitle": "Approve or reject teacher and staff leave requests",
+      "approved": "Leave approved",
+      "rejected": "Leave rejected"
+    },
+    "library": {
+      "title": "Library Management",
+      "subtitle": "Manage book catalog and student issue/return records",
+      "catalogTab": "Book Catalog",
+      "issueTab": "Issue / Return",
+      "addBook": "Add Book",
+      "issueBook": "Issue Book",
+      "returnBook": "Return"
+    },
+    "transport": {
+      "title": "Transport Management",
+      "subtitle": "Manage bus routes, vehicles, drivers, and route status",
+      "addRoute": "Add Route",
+      "toggleStatus": "Toggle Status"
+    },
+    "payroll": {
+      "title": "Payroll",
+      "subtitle": "Manage salary structures and monthly payslips",
+      "structuresTab": "Salary Structures",
+      "payslipsTab": "Monthly Payslips",
+      "process": "Process",
+      "viewPayslip": "Payslip",
+      "processed": "Salary processed"
+    },
+    "reports": {
+      "title": "Reports",
+      "subtitle": "Attendance, fee collection, and academic results summaries",
+      "exportCsv": "Export CSV",
+      "exportPdf": "Export PDF",
+      "exported": "Report exported"
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Configure school profile, academic year, language, and user access",
+      "profileTab": "School Profile",
+      "usersTab": "User Access",
+      "schoolName": "School Name",
+      "logo": "School Logo",
+      "academicYear": "Academic Year",
+      "defaultLanguage": "Default Language",
+      "saveSettings": "Save Settings",
+      "saved": "Settings saved",
+      "block": "Block",
+      "unblock": "Unblock",
+      "resetPassword": "Reset Password",
+      "passwordResetSent": "Password reset link sent"
+    }
+  }
+}
