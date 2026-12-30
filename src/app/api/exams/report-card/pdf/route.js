@@ -1,0 +1,145 @@
+import { NextResponse } from 'next/server';
+import { requireRole } from '@/lib/permissions';
+import { Exam } from '@/models/Exam';
+import { Marks } from '@/models/Marks';
+import { Student } from '@/models/Student';
+import { Parent } from '@/models/Parent';
+import { School } from '@/models/School';
+
+function escapePdfText(str) {
+  return String(str || '')
+    .replace(/\\/g, '\\\\')
+    .replace(/\(/g, '\\(')
+    .replace(/\)/g, '\\)')
+    .replace(/[^\x20-\x7E]/g, ' ');
+}
+
+function buildReportCardPdf(lines) {
+  const streamLines = [
+    'BT',
+    '/F1 16 Tf',
+    '50 770 Td',
+    `(${escapePdfText(lines[0])}) Tj`,
+    '/F1 11 Tf',
+    '0 -22 Td',
+    `(${escapePdfText(lines[1])}) Tj`,
+    '/F1 10 Tf',
+    '0 -18 Td',
+  ];
+
+  for (let i = 2; i < lines.length; i++) {
+    streamLines.push(`(${escapePdfText(lines[i])}) Tj`);
+    streamLines.push('0 -15 Td');
+  }
+  streamLines.push('ET');
+  const stream = streamLines.join('\n');
+
+  const objects = [
+    '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
+    '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
+    '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj',
+    `4 0 obj << /Length ${Buffer.byteLength(stream, 'utf8')} >> stream\n${stream}\nendstream endobj`,
+    '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj',
+  ];
+
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  for (const obj of objects) {
+    offsets.push(Buffer.byteLength(pdf, 'utf8'));
+    pdf += obj + '\n';
+  }
+  const xrefOffset = Buffer.byteLength(pdf, 'utf8');
+  pdf += `xref\n0 ${objects.length + 1}\n`;
+  pdf += '0000000000 65535 f \n';
+  for (let i = 1; i < offsets.length; i++) {
+    pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+  }
+  pdf += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+  return Buffer.from(pdf, 'utf8');
+}
+
+export async function GET(req) {
+  const { user, errorResponse } = await requireRole(['admin', 'teacher', 'student', 'parent']);
+  if (errorResponse) return errorResponse;
+
+  const { searchParams } = new URL(req.url);
+  const examId = searchParams.get('examId');
+  const studentId = searchParams.get('studentId') || (user.role === 'student' ? user.profileId : null);
+
+  if (!examId || !studentId) {
+    return NextResponse.json({ error: 'examId and studentId are required' }, { status: 400 });
+  }
+
+  if (user.role === 'student' && String(studentId) !== String(user.profileId)) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  }
+
+  if (user.role === 'parent') {
+    const parent = await Parent.findOne({ _id: user.profileId, schoolId: user.schoolId })
+      .select('studentIds')
+      .lean();
+    const allowed = (parent?.studentIds || []).some((id) => String(id) === String(studentId));
+    if (!allowed) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+  }
+
+  const exam = await Exam.findOne({ _id: examId, schoolId: user.schoolId }).lean();
+  if (!exam) {
+    return NextResponse.json({ error: 'Exam not found' }, { status: 404 });
+  }
+  if ((user.role === 'student' || user.role === 'parent') && exam.status !== 'published') {
+    return NextResponse.json({ error: 'Results not published yet' }, { status: 403 });
+  }
+
+  const [school, student, marksList] = await Promise.all([
+    School.findById(user.schoolId).select('name').lean(),
+    Student.findOne({ _id: studentId, schoolId: user.schoolId }).select('name studentId').lean(),
+    Marks.find({ schoolId: user.schoolId, examId, studentId })
+      .populate('subjectId', 'name')
+      .lean(),
+  ]);
+
+  if (!student) {
+    return NextResponse.json({ error: 'Student not found' }, { status: 404 });
+  }
+
+  let totalObtained = 0;
+  let totalMax = 0;
+  const subjectLines = marksList.map((m) => {
+    const max = Number(m.maxMarks || 100);
+    const obt = m.isAbsent ? 0 : Number(m.marksObtained || 0);
+    totalMax += max;
+    totalObtained += obt;
+    const subName = (m.subjectId?.name || 'Subject').padEnd(24, ' ').slice(0, 24);
+    const score = m.isAbsent ? 'ABSENT' : `${obt} / ${max}`;
+    return `${subName} : ${score}`;
+  });
+
+  const pct = totalMax > 0 ? ((totalObtained / totalMax) * 100).toFixed(2) : '0.00';
+  const lines = [
+    school?.name || 'VidyaERP School',
+    `REPORT CARD - ${exam.name}`,
+    '------------------------------------------------------------',
+    `Student Name : ${student.name} (${student.studentId || '-'})`,
+    `Exam Type    : ${exam.type || 'Term'}`,
+    '------------------------------------------------------------',
+    'SUBJECTS:',
+    ...(subjectLines.length ? subjectLines : ['No marks recorded.']),
+    '------------------------------------------------------------',
+    `Total Marks  : ${totalObtained} / ${totalMax}`,
+    `Percentage   : ${pct}%`,
+    '------------------------------------------------------------',
+    'Generated by VidyaERP',
+  ];
+
+  const pdfBuffer = buildReportCardPdf(lines);
+  return new NextResponse(pdfBuffer, {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="report-card-${student.studentId || studentId}.pdf"`,
+      'Cache-Control': 'no-store',
+    },
+  });
+}
