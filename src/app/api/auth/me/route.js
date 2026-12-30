@@ -13,5 +13,6 @@ export async function GET() {
     profileId: user.profileId ? user.profileId.toString() : null,
     staffType: user.staffType || null,
     mustChangePassword: Boolean(user.mustChangePassword),
+    avatarUrl: user.avatarUrl || '',
   });
 }

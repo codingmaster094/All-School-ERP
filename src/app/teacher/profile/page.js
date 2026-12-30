@@ -10,6 +10,7 @@ import {
   Badge,
 } from '@/components/ui';
 import { TEACHER_PROFILE } from '@/services/teacherService';
+import { ProfileAvatarUpload } from '@/components/portal/ProfileAvatarUpload';
 
 export default function TeacherProfilePage() {
   return (
@@ -36,7 +37,8 @@ export default function TeacherProfilePage() {
               <Badge variant="success">Active</Badge>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-5">
+            <ProfileAvatarUpload />
             <dl className="space-y-3 text-sm">
               <div className="flex justify-between gap-4 border-b border-border pb-2">
                 <dt className="text-muted-foreground">Qualification</dt>

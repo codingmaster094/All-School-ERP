@@ -3,6 +3,7 @@
 import { AppShell } from '@/components/layout/AppShell';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, Badge } from '@/components/ui';
 import { STAFF_PROFILE } from '@/services/staffService';
+import { ProfileAvatarUpload } from '@/components/portal/ProfileAvatarUpload';
 
 export default function StaffProfilePage() {
   return (
@@ -23,7 +24,8 @@ export default function StaffProfilePage() {
               <Badge variant="success">Active</Badge>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-5">
+            <ProfileAvatarUpload />
             <dl className="space-y-3 text-sm">
               <div className="flex justify-between gap-4 border-b border-border pb-2">
                 <dt className="text-muted-foreground">Shift</dt>

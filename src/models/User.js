@@ -21,6 +21,7 @@ const UserSchema = new mongoose.Schema(
     failedLoginAttempts: { type: Number, default: 0 },
     lockUntil: { type: Date, default: null },
     mustChangePassword: { type: Boolean, default: false },
+    avatarUrl: { type: String, trim: true, default: '' },
     status: { type: String, enum: ['Active', 'Inactive', 'Blocked'], default: 'Active' },
   },
   { timestamps: true }
