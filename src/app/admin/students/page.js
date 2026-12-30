@@ -179,7 +179,21 @@ export default function StudentsPage() {
 
   const columns = [
     { key: 'id', label: 'ID' },
-    { key: 'name', label: 'Student Name' },
+    {
+      key: 'name',
+      label: 'Student Name',
+      render: (row) => (
+        <div className="flex items-center gap-2.5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={row.avatarUrl || '/images/default-avatar.svg'}
+            alt={row.name}
+            className="h-8 w-8 shrink-0 rounded-full border border-border object-cover"
+          />
+          <span className="font-medium text-foreground">{row.name}</span>
+        </div>
+      ),
+    },
     {
       key: 'className',
       label: 'Class',

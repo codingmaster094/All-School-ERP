@@ -96,7 +96,21 @@ export default function StaffPage() {
 
   const columns = [
     { key: 'id', label: 'ID' },
-    { key: 'name', label: 'Name' },
+    {
+      key: 'name',
+      label: 'Name',
+      render: (row) => (
+        <div className="flex items-center gap-2.5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={row.avatarUrl || '/images/default-avatar.svg'}
+            alt={row.name}
+            className="h-8 w-8 shrink-0 rounded-full border border-border object-cover"
+          />
+          <span className="font-medium text-foreground">{row.name}</span>
+        </div>
+      ),
+    },
     { key: 'role', label: 'Role', render: (row) => <span className="capitalize">{row.role}</span> },
     { key: 'department', label: 'Department' },
     { key: 'phone', label: 'Phone' },
