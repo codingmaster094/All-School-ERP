@@ -250,20 +250,32 @@ export function CalendarPageClient({ role }) {
                   return (
                     <div
                       key={iso}
+                      onClick={() => {
+                        if (canCreate) {
+                          setEditingId(null);
+                          setForm((prev) => ({ ...prev, startDate: iso, endDate: iso }));
+                          setModalOpen(true);
+                        }
+                      }}
                       className={`min-h-[76px] rounded-md border p-1.5 text-xs ${
-                        iso === today ? 'border-primary bg-primary/5' : 'border-border'
-                      }`}
+                        canCreate ? 'cursor-pointer hover:bg-muted/30' : ''
+                      } ${iso === today ? 'border-primary bg-primary/5' : 'border-border'}`}
                     >
                       <div className="font-semibold text-foreground">{Number(iso.slice(8))}</div>
                       <div className="mt-1 space-y-1">
                         {dayEvents.slice(0, 2).map((ev) => (
-                          <div
+                          <button
                             key={ev.id}
-                            className="truncate rounded bg-primary/10 px-1 py-0.5 text-[10px] font-medium text-primary"
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (ev.canEdit) openEdit(ev);
+                            }}
+                            className="block w-full truncate rounded bg-primary/10 px-1 py-0.5 text-left text-[10px] font-medium text-primary hover:bg-primary/20"
                             title={ev.title}
                           >
                             {ev.title}
-                          </div>
+                          </button>
                         ))}
                         {dayEvents.length > 2 && (
                           <div className="text-[10px] text-muted-foreground">
