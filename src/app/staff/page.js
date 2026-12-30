@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CalendarCheck, Wallet, Bell, ArrowRight } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
@@ -18,6 +19,16 @@ export default function StaffDashboardPage() {
   const router = useRouter();
   const { staffType } = useStaffType();
   const moduleItem = STAFF_MODULE_NAV[staffType];
+  const [stats, setStats] = useState(null);
+
+  useEffect(() => {
+    fetch('/api/dashboard')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data) setStats(data);
+      })
+      .catch(() => {});
+  }, []);
 
   return (
     <AppShell role="staff">
@@ -32,9 +43,9 @@ export default function StaffDashboardPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <StatCard title="My Attendance" value="96%" icon={CalendarCheck} subtitle="December 2026" />
-          <StatCard title="Latest Net Salary" value="₹32,900" icon={Wallet} subtitle="December 2026" />
-          <StatCard title="Active Notices" value="2" icon={Bell} subtitle="school circulars" />
+          <StatCard title="My Attendance" value="Active" icon={CalendarCheck} subtitle="current month" />
+          <StatCard title="Finalized Payslips" value={String(stats?.finalizedPayslips ?? 0)} icon={Wallet} subtitle="available to view" />
+          <StatCard title="Active Notices" value={String(stats?.activeNotices ?? 0)} icon={Bell} subtitle="school circulars" />
         </div>
 
         {moduleItem && (

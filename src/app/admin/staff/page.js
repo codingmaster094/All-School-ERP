@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Plus, Search } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
 import {
@@ -14,22 +14,42 @@ import {
   CardContent,
   useToast,
 } from '@/components/ui';
-import { INITIAL_STAFF } from '@/services/adminService';
 
 export default function StaffPage() {
   const { toast } = useToast();
-  const [staff, setStaff] = useState(INITIAL_STAFF);
+  const [staff, setStaff] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [deptFilter, setDeptFilter] = useState('');
   const [open, setOpen] = useState(false);
+  const [createdCreds, setCreatedCreds] = useState(null);
   const [form, setForm] = useState({
     name: '',
-    role: '',
+    staffType: 'accountant',
     department: 'Finance',
     phone: '',
-    shift: 'Morning',
     status: 'Active',
   });
+
+  useEffect(() => {
+    fetch('/api/staff')
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((data) => {
+        if (Array.isArray(data.items)) {
+          setStaff(
+            data.items.map((item) => ({
+              id: item.employeeCode || item._id,
+              name: item.name,
+              role: item.staffType || 'staff',
+              department: item.department || '-',
+              phone: item.phone || '-',
+              status: item.status,
+            }))
+          );
+        }
+      })
+      .finally(() => setLoading(false));
+  }, []);
 
   const filtered = useMemo(() => {
     return staff.filter((item) => {
@@ -42,31 +62,43 @@ export default function StaffPage() {
     });
   }, [staff, search, deptFilter]);
 
-  const handleAdd = (e) => {
+  const handleAdd = async (e) => {
     e.preventDefault();
     if (!form.name.trim()) return;
-    setStaff((prev) => [
-      { id: `STF-${201 + staff.length}`, ...form },
-      ...prev,
-    ]);
-    setOpen(false);
-    setForm({
-      name: '',
-      role: '',
-      department: 'Finance',
-      phone: '',
-      shift: 'Morning',
-      status: 'Active',
+    const res = await fetch('/api/staff', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(form),
     });
-    toast({ title: 'Staff member added', variant: 'success' });
+    if (res.ok) {
+      const result = await res.json();
+      const emp = result.employee || result;
+      setStaff((prev) => [
+        {
+          id: emp.employeeCode || emp._id,
+          name: emp.name,
+          role: emp.staffType || 'staff',
+          department: emp.department || '-',
+          phone: emp.phone || '-',
+          status: emp.status || 'Active',
+        },
+        ...prev,
+      ]);
+      setOpen(false);
+      setForm({ name: '', staffType: 'accountant', department: 'Finance', phone: '', status: 'Active' });
+      if (result.credentials) setCreatedCreds(result.credentials);
+      toast({ title: 'Staff member & login created', variant: 'success' });
+    } else {
+      const err = await res.json().catch(() => ({}));
+      toast({ title: err.error || 'Failed to add staff', variant: 'error' });
+    }
   };
 
   const columns = [
     { key: 'id', label: 'ID' },
     { key: 'name', label: 'Name' },
-    { key: 'role', label: 'Role' },
+    { key: 'role', label: 'Role', render: (row) => <span className="capitalize">{row.role}</span> },
     { key: 'department', label: 'Department' },
-    { key: 'shift', label: 'Shift' },
     { key: 'phone', label: 'Phone' },
     {
       key: 'status',
@@ -84,7 +116,7 @@ export default function StaffPage() {
               Staff
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Manage non-teaching staff, departments, and shifts
+              Manage non-teaching staff and departments
             </p>
           </div>
           <Button onClick={() => setOpen(true)}>
@@ -109,6 +141,7 @@ export default function StaffPage() {
                   { value: '', label: 'All Departments' },
                   { value: 'Finance', label: 'Finance' },
                   { value: 'Library', label: 'Library' },
+                  { value: 'Front Office', label: 'Front Office' },
                   { value: 'Transport', label: 'Transport' },
                 ]}
               />
@@ -116,7 +149,7 @@ export default function StaffPage() {
           </CardContent>
         </Card>
 
-        <DataTable columns={columns} data={filtered} />
+        <DataTable columns={columns} data={filtered} loading={loading} />
       </div>
 
       <Modal open={open} onClose={() => setOpen(false)} title="Add Staff Member">
@@ -127,10 +160,16 @@ export default function StaffPage() {
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
-          <Input
-            label="Role / Designation"
-            value={form.role}
-            onChange={(e) => setForm({ ...form, role: e.target.value })}
+          <Select
+            label="Staff Type"
+            value={form.staffType}
+            onChange={(e) => setForm({ ...form, staffType: e.target.value })}
+            options={[
+              { value: 'accountant', label: 'Accountant' },
+              { value: 'librarian', label: 'Librarian' },
+              { value: 'receptionist', label: 'Receptionist' },
+              { value: 'transport', label: 'Transport' },
+            ]}
           />
           <Select
             label="Department"
@@ -139,6 +178,7 @@ export default function StaffPage() {
             options={[
               { value: 'Finance', label: 'Finance' },
               { value: 'Library', label: 'Library' },
+              { value: 'Front Office', label: 'Front Office' },
               { value: 'Transport', label: 'Transport' },
             ]}
           />
@@ -154,6 +194,24 @@ export default function StaffPage() {
             <Button type="submit">Save Staff</Button>
           </div>
         </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(createdCreds)}
+        onClose={() => setCreatedCreds(null)}
+        title="Generated Staff Credentials"
+      >
+        {createdCreds && (
+          <div className="space-y-3 text-sm">
+            <div className="rounded-lg border border-border bg-surface-muted p-3">
+              <p>Login ID: <span className="font-mono font-bold">{createdCreds.loginId}</span></p>
+              <p>Temporary Password: <span className="font-mono font-bold">{createdCreds.temporaryPassword}</span></p>
+            </div>
+            <div className="flex justify-end pt-2">
+              <Button onClick={() => setCreatedCreds(null)}>Done</Button>
+            </div>
+          </div>
+        )}
       </Modal>
     </AppShell>
   );

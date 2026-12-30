@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
 import {
@@ -12,44 +12,70 @@ import {
   Modal,
   useToast,
 } from '@/components/ui';
-import { INITIAL_CLASSES } from '@/services/adminService';
 
 export default function ClassesPage() {
   const { toast } = useToast();
-  const [classes, setClasses] = useState(INITIAL_CLASSES);
+  const [classes, setClasses] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     className: 'Class 10',
     section: 'A',
-    classTeacher: '',
     capacity: '45',
     room: '',
   });
 
-  const handleAdd = (e) => {
+  useEffect(() => {
+    fetch('/api/classes')
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((data) => {
+        if (Array.isArray(data.items)) {
+          const rows = [];
+          for (const cls of data.items) {
+            for (const sec of cls.sections || [{ name: 'A', capacity: 45, room: '-' }]) {
+              rows.push({
+                id: `${cls._id}-${sec.name}`,
+                className: cls.name,
+                section: sec.name,
+                capacity: sec.capacity || 45,
+                room: sec.room || '-',
+              });
+            }
+          }
+          setClasses(rows);
+        }
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleAdd = async (e) => {
     e.preventDefault();
-    if (!form.classTeacher.trim()) return;
-    setClasses((prev) => [
-      {
-        id: `CLS-${Date.now().toString().slice(-4)}`,
-        className: form.className,
-        section: form.section,
-        classTeacher: form.classTeacher,
-        studentsCount: 0,
-        capacity: Number(form.capacity) || 45,
-        room: form.room || 'Room 101',
-      },
-      ...prev,
-    ]);
-    setOpen(false);
-    setForm({
-      className: 'Class 10',
-      section: 'A',
-      classTeacher: '',
-      capacity: '45',
-      room: '',
+    const res = await fetch('/api/classes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: form.className,
+        sections: [{ name: form.section, capacity: Number(form.capacity) || 45, room: form.room || 'Room 101' }],
+      }),
     });
-    toast({ title: 'Class & section added', variant: 'success' });
+    if (res.ok) {
+      const created = await res.json();
+      setClasses((prev) => [
+        {
+          id: `${created._id}-${form.section}`,
+          className: created.name,
+          section: form.section,
+          capacity: Number(form.capacity) || 45,
+          room: form.room || 'Room 101',
+        },
+        ...prev,
+      ]);
+      setOpen(false);
+      toast({ title: 'Class & section added', variant: 'success' });
+    } else {
+      const err = await res.json().catch(() => ({}));
+      toast({ title: err.error || 'Failed to add class', variant: 'error' });
+    }
   };
 
   const columns = [
@@ -59,12 +85,7 @@ export default function ClassesPage() {
       label: 'Section',
       render: (row) => <Badge variant="primary">Section {row.section}</Badge>,
     },
-    { key: 'classTeacher', label: 'Class Teacher' },
-    {
-      key: 'studentsCount',
-      label: 'Strength',
-      render: (row) => `${row.studentsCount} / ${row.capacity}`,
-    },
+    { key: 'capacity', label: 'Capacity' },
     { key: 'room', label: 'Room' },
   ];
 
@@ -77,7 +98,7 @@ export default function ClassesPage() {
               Classes & Sections
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Manage classes, sections, class teachers, and room capacity
+              Manage classes, sections, and room capacity
             </p>
           </div>
           <Button onClick={() => setOpen(true)}>
@@ -86,7 +107,7 @@ export default function ClassesPage() {
           </Button>
         </div>
 
-        <DataTable columns={columns} data={classes} />
+        <DataTable columns={columns} data={classes} loading={loading} />
       </div>
 
       <Modal
@@ -96,15 +117,11 @@ export default function ClassesPage() {
       >
         <form onSubmit={handleAdd} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <Select
-              label="Class"
+            <Input
+              label="Class Name"
+              required
               value={form.className}
               onChange={(e) => setForm({ ...form, className: e.target.value })}
-              options={[
-                { value: 'Class 8', label: 'Class 8' },
-                { value: 'Class 9', label: 'Class 9' },
-                { value: 'Class 10', label: 'Class 10' },
-              ]}
             />
             <Select
               label="Section"
@@ -117,12 +134,6 @@ export default function ClassesPage() {
               ]}
             />
           </div>
-          <Input
-            label="Class Teacher"
-            required
-            value={form.classTeacher}
-            onChange={(e) => setForm({ ...form, classTeacher: e.target.value })}
-          />
           <div className="grid grid-cols-2 gap-3">
             <Input
               label="Capacity"

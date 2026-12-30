@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plus } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
@@ -15,45 +15,60 @@ import {
   CardContent,
   Badge,
   Modal,
+  EmptyState,
   useToast,
 } from '@/components/ui';
-import { INITIAL_ADMIN_NOTICES } from '@/services/adminService';
 
 export default function AdminNoticesPage() {
   const t = useTranslations('adminModules.notices');
   const { toast } = useToast();
-  const [notices, setNotices] = useState(INITIAL_ADMIN_NOTICES);
+  const [notices, setNotices] = useState([]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     title: '',
-    audienceRoles: 'All Roles',
-    audienceClasses: 'All Classes',
-    date: '2026-12-29',
+    audienceRole: 'student',
+    date: new Date().toISOString().slice(0, 10),
     summary: '',
   });
 
-  const handlePublish = (e) => {
+  useEffect(() => {
+    fetch('/api/notices')
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((data) => {
+        if (Array.isArray(data.items)) setNotices(data.items);
+      })
+      .catch(() => {});
+  }, []);
+
+  const handlePublish = async (e) => {
     e.preventDefault();
     if (!form.title.trim()) return;
-    setNotices((prev) => [
-      {
-        id: `NOT-0${notices.length + 1}`,
+    const roles =
+      form.audienceRole === 'all'
+        ? ['admin', 'teacher', 'student', 'parent', 'staff']
+        : [form.audienceRole];
+
+    const res = await fetch('/api/notices', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
         title: form.title,
-        date: form.date,
-        audience: `${form.audienceRoles} • ${form.audienceClasses}`,
         summary: form.summary,
-      },
-      ...prev,
-    ]);
-    setOpen(false);
-    setForm({
-      title: '',
-      audienceRoles: 'All Roles',
-      audienceClasses: 'All Classes',
-      date: '2026-12-29',
-      summary: '',
+        audienceRoles: roles,
+        publishDate: form.date,
+      }),
     });
-    toast({ title: t('published'), variant: 'success' });
+
+    if (res.ok) {
+      const created = await res.json();
+      setNotices((prev) => [created, ...prev]);
+      setOpen(false);
+      setForm({ title: '', audienceRole: 'student', date: new Date().toISOString().slice(0, 10), summary: '' });
+      toast({ title: t('published'), variant: 'success' });
+    } else {
+      const err = await res.json().catch(() => ({}));
+      toast({ title: err.error || 'Failed to publish notice', variant: 'error' });
+    }
   };
 
   return (
@@ -70,22 +85,28 @@ export default function AdminNoticesPage() {
           </Button>
         </div>
 
-        <div className="space-y-4">
-          {notices.map((notice) => (
-            <Card key={notice.id}>
-              <CardHeader>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle>{notice.title}</CardTitle>
-                  <Badge variant="primary">{notice.audience}</Badge>
-                </div>
-                <CardDescription>{notice.date}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-foreground">{notice.summary}</p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        {notices.length === 0 ? (
+          <EmptyState title="No notices published yet" />
+        ) : (
+          <div className="space-y-4">
+            {notices.map((notice) => (
+              <Card key={notice._id || notice.id}>
+                <CardHeader>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <CardTitle>{notice.title}</CardTitle>
+                    <Badge variant="primary">
+                      {(notice.audienceRoles || []).join(', ') || 'All'}
+                    </Badge>
+                  </div>
+                  <CardDescription>{notice.publishDate}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-foreground">{notice.summary}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
 
       <Modal open={open} onClose={() => setOpen(false)} title={t('createNotice')}>
@@ -96,30 +117,18 @@ export default function AdminNoticesPage() {
             value={form.title}
             onChange={(e) => setForm({ ...form, title: e.target.value })}
           />
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Select
-              label={t('audienceRoles')}
-              value={form.audienceRoles}
-              onChange={(e) => setForm({ ...form, audienceRoles: e.target.value })}
-              options={[
-                { value: 'All Roles', label: 'All Roles' },
-                { value: 'Teachers', label: 'Teachers' },
-                { value: 'Students & Parents', label: 'Students & Parents' },
-                { value: 'Staff', label: 'Staff' },
-              ]}
-            />
-            <Select
-              label={t('audienceClasses')}
-              value={form.audienceClasses}
-              onChange={(e) => setForm({ ...form, audienceClasses: e.target.value })}
-              options={[
-                { value: 'All Classes', label: 'All Classes' },
-                { value: 'Class 10', label: 'Class 10' },
-                { value: 'Class 9', label: 'Class 9' },
-                { value: 'Class 8', label: 'Class 8' },
-              ]}
-            />
-          </div>
+          <Select
+            label={t('audienceRoles')}
+            value={form.audienceRole}
+            onChange={(e) => setForm({ ...form, audienceRole: e.target.value })}
+            options={[
+              { value: 'all', label: 'All Roles' },
+              { value: 'teacher', label: 'Teachers' },
+              { value: 'student', label: 'Students' },
+              { value: 'parent', label: 'Parents' },
+              { value: 'staff', label: 'Staff' },
+            ]}
+          />
           <Input
             label={t('publishDate')}
             type="date"

@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 
 const StaffTypeContext = createContext({
   staffType: 'accountant',
@@ -9,6 +9,17 @@ const StaffTypeContext = createContext({
 
 export function StaffTypeProvider({ children }) {
   const [staffType, setStaffType] = useState('accountant');
+
+  useEffect(() => {
+    fetch('/api/auth/me')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.staffType) {
+          setStaffType(data.staffType);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   return (
     <StaffTypeContext.Provider value={{ staffType, setStaffType }}>

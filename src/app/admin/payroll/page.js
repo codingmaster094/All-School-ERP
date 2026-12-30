@@ -1,31 +1,71 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { CheckCircle2, FileText } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
 import { DataTable, Badge, Button, Tabs, Modal, useToast } from '@/components/ui';
-import { INITIAL_PAYROLL } from '@/services/adminService';
 
-const SALARY_STRUCTURES = [
-  { id: 'SS-01', role: 'Senior Teacher', basic: '₹45,000', hra: '₹9,000', allowances: '₹4,000', gross: '₹58,000' },
-  { id: 'SS-02', role: 'Assistant Teacher', basic: '₹35,000', hra: '₹7,000', allowances: '₹3,000', gross: '₹45,000' },
-  { id: 'SS-03', role: 'Admin / Support Staff', basic: '₹26,000', hra: '₹5,200', allowances: '₹3,800', gross: '₹35,000' },
-];
+function fmtINR(paise) {
+  return `₹${Math.round((paise || 0) / 100).toLocaleString('en-IN')}`;
+}
 
 export default function AdminPayrollPage() {
   const t = useTranslations('adminModules.payroll');
   const { toast } = useToast();
-  const [payroll, setPayroll] = useState(INITIAL_PAYROLL);
+  const [payroll, setPayroll] = useState([]);
+  const [structures, setStructures] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [payslip, setPayslip] = useState(null);
 
-  const handlePay = (id) => {
-    setPayroll((prev) => prev.map((p) => (p.id === id ? { ...p, status: 'Paid' } : p)));
-    toast({ title: `${t('processed')} (${id})`, variant: 'success' });
+  useEffect(() => {
+    Promise.all([
+      fetch('/api/payroll/payslips').then((r) => (r.ok ? r.json() : { items: [] })),
+      fetch('/api/payroll/structures').then((r) => (r.ok ? r.json() : { items: [] })),
+    ])
+      .then(([pData, sData]) => {
+        if (Array.isArray(pData.items)) {
+          setPayroll(
+            pData.items.map((p) => ({
+              id: p._id,
+              name: p.employeeId?.name || '-',
+              role: p.employeeId?.type || '-',
+              month: p.month,
+              netPay: fmtINR(p.netPaise),
+              status: p.status,
+            }))
+          );
+        }
+        if (Array.isArray(sData.items)) {
+          setStructures(
+            sData.items.map((s) => ({
+              id: s._id,
+              role: s.employeeId?.name || '-',
+              basic: fmtINR(s.basicPaise),
+              hra: fmtINR(s.hraPaise),
+              allowances: fmtINR(s.allowancesPaise),
+              gross: fmtINR(s.basicPaise + s.hraPaise + s.allowancesPaise),
+            }))
+          );
+        }
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleFinalize = async (id) => {
+    const res = await fetch(`/api/payroll/payslips/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'finalized' }),
+    });
+    if (res.ok) {
+      setPayroll((prev) => prev.map((p) => (p.id === id ? { ...p, status: 'finalized' } : p)));
+      toast({ title: `${t('processed')} (${id})`, variant: 'success' });
+    }
   };
 
   const structureColumns = [
-    { key: 'role', label: 'Role / Grade' },
+    { key: 'role', label: 'Employee' },
     { key: 'basic', label: 'Basic' },
     { key: 'hra', label: 'HRA' },
     { key: 'allowances', label: 'Allowances' },
@@ -41,15 +81,15 @@ export default function AdminPayrollPage() {
       key: 'status',
       label: 'Status',
       render: (row) => (
-        <Badge variant={row.status === 'Paid' ? 'success' : 'warning'}>{row.status}</Badge>
+        <Badge variant={row.status === 'finalized' ? 'success' : 'warning'}>{row.status}</Badge>
       ),
     },
     {
       key: 'actions',
       label: 'Action',
       render: (row) =>
-        row.status === 'Pending' ? (
-          <Button size="sm" onClick={() => handlePay(row.id)}>
+        row.status === 'draft' ? (
+          <Button size="sm" onClick={() => handleFinalize(row.id)}>
             <CheckCircle2 className="h-4 w-4" />
             {t('process')}
           </Button>
@@ -63,8 +103,8 @@ export default function AdminPayrollPage() {
   ];
 
   const tabItems = [
-    { value: 'payslips', label: t('payslipsTab'), content: <DataTable columns={payslipColumns} data={payroll} /> },
-    { value: 'structures', label: t('structuresTab'), content: <DataTable columns={structureColumns} data={SALARY_STRUCTURES} /> },
+    { value: 'payslips', label: t('payslipsTab'), content: <DataTable columns={payslipColumns} data={payroll} loading={loading} /> },
+    { value: 'structures', label: t('structuresTab'), content: <DataTable columns={structureColumns} data={structures} loading={loading} /> },
   ];
 
   return (
@@ -84,10 +124,6 @@ export default function AdminPayrollPage() {
             <div className="flex justify-between gap-2 border-b border-border pb-2">
               <dt className="text-muted-foreground">Employee</dt>
               <dd className="font-semibold text-foreground">{payslip.name}</dd>
-            </div>
-            <div className="flex justify-between gap-2 border-b border-border pb-2">
-              <dt className="text-muted-foreground">Role</dt>
-              <dd className="font-medium text-foreground">{payslip.role}</dd>
             </div>
             <div className="flex justify-between gap-2 border-b border-border pb-2">
               <dt className="text-muted-foreground">Month</dt>

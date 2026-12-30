@@ -1,23 +1,44 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
 import { Input, DataTable, Badge, Card, CardContent } from '@/components/ui';
-import { INITIAL_PARENTS } from '@/services/adminService';
 
 export default function ParentsPage() {
+  const [parents, setParents] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
 
+  useEffect(() => {
+    fetch('/api/parents')
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((data) => {
+        if (Array.isArray(data.items)) {
+          setParents(
+            data.items.map((p) => ({
+              id: p.parentCode || p._id,
+              name: p.name,
+              phone: p.phone,
+              email: p.email || '-',
+              students: (p.studentIds || []).map((s) => s.name).join(', ') || '-',
+              status: p.status,
+            }))
+          );
+        }
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
   const filtered = useMemo(() => {
-    return INITIAL_PARENTS.filter(
+    return parents.filter(
       (p) =>
         !search ||
         p.name.toLowerCase().includes(search.toLowerCase()) ||
         p.students.toLowerCase().includes(search.toLowerCase()) ||
         p.phone.includes(search)
     );
-  }, [search]);
+  }, [parents, search]);
 
   const columns = [
     { key: 'id', label: 'ID' },
@@ -57,7 +78,7 @@ export default function ParentsPage() {
           </CardContent>
         </Card>
 
-        <DataTable columns={columns} data={filtered} />
+        <DataTable columns={columns} data={filtered} loading={loading} />
       </div>
     </AppShell>
   );

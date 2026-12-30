@@ -43,10 +43,10 @@ export function AppShell({ role = 'admin', children }) {
   };
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
+    <div className="flex min-h-screen md:h-screen md:overflow-hidden bg-background text-foreground">
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden md:flex flex-col border-r border-border bg-surface transition-all duration-200 ${
+        className={`hidden md:flex md:h-full flex-col border-r border-border bg-surface transition-all duration-200 ${
           collapsed ? 'w-[72px]' : 'w-64'
         }`}
       >
@@ -108,7 +108,7 @@ export function AppShell({ role = 'admin', children }) {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col md:h-full md:overflow-hidden">
         {/* Topbar */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-surface/95 px-4 backdrop-blur-xs md:px-6">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -154,7 +154,7 @@ export function AppShell({ role = 'admin', children }) {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-4 pb-24 md:p-6 md:pb-6">{children}</main>
+        <main className="flex-1 md:overflow-y-auto p-4 pb-24 md:p-6 md:pb-6">{children}</main>
       </div>
 
       {/* Mobile Bottom Navigation */}

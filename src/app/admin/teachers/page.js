@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Plus, Search } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
 import {
@@ -14,22 +14,42 @@ import {
   CardContent,
   useToast,
 } from '@/components/ui';
-import { INITIAL_TEACHERS } from '@/services/adminService';
 
 export default function TeachersPage() {
   const { toast } = useToast();
-  const [teachers, setTeachers] = useState(INITIAL_TEACHERS);
+  const [teachers, setTeachers] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [subjectFilter, setSubjectFilter] = useState('');
   const [open, setOpen] = useState(false);
+  const [createdCreds, setCreatedCreds] = useState(null);
   const [form, setForm] = useState({
     name: '',
     subject: 'Mathematics',
-    classes: '',
     phone: '',
     email: '',
     status: 'Active',
   });
+
+  useEffect(() => {
+    fetch('/api/teachers')
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((data) => {
+        if (Array.isArray(data.items)) {
+          setTeachers(
+            data.items.map((t) => ({
+              id: t.employeeCode || t._id,
+              name: t.name,
+              subject: t.subject || '-',
+              phone: t.phone || '-',
+              email: t.email || '-',
+              status: t.status,
+            }))
+          );
+        }
+      })
+      .finally(() => setLoading(false));
+  }, []);
 
   const filtered = useMemo(() => {
     return teachers.filter((t) => {
@@ -42,31 +62,44 @@ export default function TeachersPage() {
     });
   }, [teachers, search, subjectFilter]);
 
-  const handleAdd = (e) => {
+  const handleAdd = async (e) => {
     e.preventDefault();
     if (!form.name.trim()) return;
-    setTeachers((prev) => [
-      { id: `TCH-${101 + teachers.length}`, ...form },
-      ...prev,
-    ]);
-    setOpen(false);
-    setForm({
-      name: '',
-      subject: 'Mathematics',
-      classes: '',
-      phone: '',
-      email: '',
-      status: 'Active',
+    const res = await fetch('/api/teachers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(form),
     });
-    toast({ title: 'Teacher added', variant: 'success' });
+    if (res.ok) {
+      const result = await res.json();
+      const emp = result.employee || result;
+      setTeachers((prev) => [
+        {
+          id: emp.employeeCode || emp._id,
+          name: emp.name,
+          subject: emp.subject || '-',
+          phone: emp.phone || '-',
+          email: emp.email || '-',
+          status: emp.status || 'Active',
+        },
+        ...prev,
+      ]);
+      setOpen(false);
+      setForm({ name: '', subject: 'Mathematics', phone: '', email: '', status: 'Active' });
+      if (result.credentials) setCreatedCreds(result.credentials);
+      toast({ title: 'Teacher & login created', variant: 'success' });
+    } else {
+      const err = await res.json().catch(() => ({}));
+      toast({ title: err.error || 'Failed to add teacher', variant: 'error' });
+    }
   };
 
   const columns = [
     { key: 'id', label: 'ID' },
     { key: 'name', label: 'Name' },
     { key: 'subject', label: 'Subject' },
-    { key: 'classes', label: 'Classes' },
     { key: 'phone', label: 'Phone' },
+    { key: 'email', label: 'Email' },
     {
       key: 'status',
       label: 'Status',
@@ -87,7 +120,7 @@ export default function TeachersPage() {
               Teachers
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Manage teaching faculty, subjects, and class assignments
+              Manage teaching faculty and subjects
             </p>
           </div>
           <Button onClick={() => setOpen(true)}>
@@ -113,13 +146,15 @@ export default function TeachersPage() {
                   { value: 'Mathematics', label: 'Mathematics' },
                   { value: 'Science', label: 'Science' },
                   { value: 'English', label: 'English' },
+                  { value: 'Social Studies', label: 'Social Studies' },
+                  { value: 'Computer Science', label: 'Computer Science' },
                 ]}
               />
             </div>
           </CardContent>
         </Card>
 
-        <DataTable columns={columns} data={filtered} />
+        <DataTable columns={columns} data={filtered} loading={loading} />
       </div>
 
       <Modal open={open} onClose={() => setOpen(false)} title="Add Teacher">
@@ -138,13 +173,9 @@ export default function TeachersPage() {
               { value: 'Mathematics', label: 'Mathematics' },
               { value: 'Science', label: 'Science' },
               { value: 'English', label: 'English' },
+              { value: 'Social Studies', label: 'Social Studies' },
+              { value: 'Computer Science', label: 'Computer Science' },
             ]}
-          />
-          <Input
-            label="Assigned Classes"
-            placeholder="e.g. Class 9, Class 10"
-            value={form.classes}
-            onChange={(e) => setForm({ ...form, classes: e.target.value })}
           />
           <Input
             label="Phone"
@@ -164,6 +195,24 @@ export default function TeachersPage() {
             <Button type="submit">Save Teacher</Button>
           </div>
         </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(createdCreds)}
+        onClose={() => setCreatedCreds(null)}
+        title="Generated Teacher Credentials"
+      >
+        {createdCreds && (
+          <div className="space-y-3 text-sm">
+            <div className="rounded-lg border border-border bg-surface-muted p-3">
+              <p>Login ID: <span className="font-mono font-bold">{createdCreds.loginId}</span></p>
+              <p>Temporary Password: <span className="font-mono font-bold">{createdCreds.temporaryPassword}</span></p>
+            </div>
+            <div className="flex justify-end pt-2">
+              <Button onClick={() => setCreatedCreds(null)}>Done</Button>
+            </div>
+          </div>
+        )}
       </Modal>
     </AppShell>
   );

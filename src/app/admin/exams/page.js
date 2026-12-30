@@ -1,50 +1,66 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Plus, CheckCircle2, FileText } from 'lucide-react';
+import { Plus, CheckCircle2 } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
 import { Button, Input, DataTable, Badge, Modal, Tabs, useToast } from '@/components/ui';
-import { INITIAL_EXAMS } from '@/services/adminService';
-
-const MARKS_STATUS = [
-  { id: 'MS-01', exam: 'Unit Test 3', className: 'Class 10 - A', subject: 'Mathematics', teacher: 'Meera Iyer', status: 'Submitted' },
-  { id: 'MS-02', exam: 'Unit Test 3', className: 'Class 10 - B', subject: 'English', teacher: 'Kavita Desai', status: 'Pending' },
-  { id: 'MS-03', exam: 'Unit Test 3', className: 'Class 9 - B', subject: 'Science', teacher: 'Arjun Nair', status: 'Submitted' },
-];
-
-const REPORT_CARDS = [
-  { id: 'RC-01', student: 'Aarav Sharma (10-A)', exam: 'Half Yearly Exam', percentage: '91.4%', grade: 'A+' },
-  { id: 'RC-02', student: 'Priya Patel (10-A)', exam: 'Half Yearly Exam', percentage: '88.0%', grade: 'A' },
-];
 
 export default function AdminExamsPage() {
   const t = useTranslations('adminModules.exams');
   const { toast } = useToast();
-  const [exams, setExams] = useState(INITIAL_EXAMS);
+  const [exams, setExams] = useState([]);
+  const [academicYearId, setAcademicYearId] = useState('');
+  const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
-  const [reportCard, setReportCard] = useState(null);
-  const [form, setForm] = useState({ name: '', classes: 'All Classes', startDate: '', endDate: '' });
+  const [form, setForm] = useState({ name: '', classes: 'All Classes', startDate: '2027-01-15', endDate: '2027-01-22' });
 
-  const handleAdd = (e) => {
+  useEffect(() => {
+    Promise.all([
+      fetch('/api/exams').then((r) => (r.ok ? r.json() : { items: [] })),
+      fetch('/api/academic-years').then((r) => (r.ok ? r.json() : { items: [] })),
+    ])
+      .then(([exData, ayData]) => {
+        if (Array.isArray(exData.items)) {
+          setExams(exData.items.map((e) => ({ ...e, id: e._id })));
+        }
+        if (ayData.items?.[0]?._id) {
+          setAcademicYearId(ayData.items[0]._id);
+        }
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleAdd = async (e) => {
     e.preventDefault();
-    if (!form.name.trim()) return;
-    setExams((prev) => [
-      { id: `EXM-0${exams.length + 1}`, ...form, status: 'Scheduled' },
-      ...prev,
-    ]);
-    setOpen(false);
-    setForm({ name: '', classes: 'All Classes', startDate: '', endDate: '' });
-    toast({ title: 'Exam scheduled', variant: 'success' });
+    if (!form.name.trim() || !academicYearId) return;
+    const res = await fetch('/api/exams', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...form, academicYearId }),
+    });
+    if (res.ok) {
+      const created = await res.json();
+      setExams((prev) => [{ ...created, id: created._id }, ...prev]);
+      setOpen(false);
+      setForm({ name: '', classes: 'All Classes', startDate: '2027-01-15', endDate: '2027-01-22' });
+      toast({ title: 'Exam scheduled', variant: 'success' });
+    }
   };
 
-  const handlePublish = (id) => {
-    setExams((prev) => prev.map((ex) => (ex.id === id ? { ...ex, status: 'Published' } : ex)));
-    toast({ title: t('published'), variant: 'success' });
+  const handlePublish = async (id) => {
+    const res = await fetch('/api/exams/publish', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ examId: id, action: 'publish' }),
+    });
+    if (res.ok) {
+      setExams((prev) => prev.map((ex) => (ex.id === id ? { ...ex, status: 'published' } : ex)));
+      toast({ title: t('published'), variant: 'success' });
+    }
   };
 
   const scheduleColumns = [
-    { key: 'id', label: 'Exam ID' },
     { key: 'name', label: 'Exam Name' },
     { key: 'classes', label: 'Classes' },
     { key: 'startDate', label: 'Start Date' },
@@ -53,21 +69,7 @@ export default function AdminExamsPage() {
       key: 'status',
       label: 'Status',
       render: (row) => (
-        <Badge variant={row.status === 'Published' ? 'success' : 'primary'}>{row.status}</Badge>
-      ),
-    },
-  ];
-
-  const marksColumns = [
-    { key: 'exam', label: 'Exam' },
-    { key: 'className', label: 'Class' },
-    { key: 'subject', label: 'Subject' },
-    { key: 'teacher', label: 'Teacher' },
-    {
-      key: 'status',
-      label: 'Status',
-      render: (row) => (
-        <Badge variant={row.status === 'Submitted' ? 'success' : 'warning'}>{row.status}</Badge>
+        <Badge variant={row.status === 'published' ? 'success' : 'primary'}>{row.status}</Badge>
       ),
     },
   ];
@@ -78,7 +80,7 @@ export default function AdminExamsPage() {
       key: 'actions',
       label: 'Action',
       render: (row) =>
-        row.status !== 'Published' ? (
+        row.status !== 'published' ? (
           <Button size="sm" onClick={() => handlePublish(row.id)}>
             <CheckCircle2 className="h-4 w-4" />
             {t('publish')}
@@ -89,28 +91,9 @@ export default function AdminExamsPage() {
     },
   ];
 
-  const reportColumns = [
-    { key: 'student', label: 'Student' },
-    { key: 'exam', label: 'Exam' },
-    { key: 'percentage', label: 'Percentage' },
-    { key: 'grade', label: 'Grade', render: (row) => <Badge variant="success">{row.grade}</Badge> },
-    {
-      key: 'actions',
-      label: 'Report Card',
-      render: (row) => (
-        <Button size="sm" variant="outline" onClick={() => setReportCard(row)}>
-          <FileText className="h-4 w-4" />
-          {t('viewReportCard')}
-        </Button>
-      ),
-    },
-  ];
-
   const tabItems = [
-    { value: 'schedule', label: t('scheduleTab'), content: <DataTable columns={scheduleColumns} data={exams} /> },
-    { value: 'marks', label: t('marksTab'), content: <DataTable columns={marksColumns} data={MARKS_STATUS} /> },
-    { value: 'publish', label: t('publishTab'), content: <DataTable columns={publishColumns} data={exams} /> },
-    { value: 'reportCard', label: t('reportCardTab'), content: <DataTable columns={reportColumns} data={REPORT_CARDS} /> },
+    { value: 'schedule', label: t('scheduleTab'), content: <DataTable columns={scheduleColumns} data={exams} loading={loading} /> },
+    { value: 'publish', label: t('publishTab'), content: <DataTable columns={publishColumns} data={exams} loading={loading} /> },
   ];
 
   return (
@@ -143,29 +126,6 @@ export default function AdminExamsPage() {
             <Button type="submit">{t('createExam')}</Button>
           </div>
         </form>
-      </Modal>
-
-      <Modal open={Boolean(reportCard)} onClose={() => setReportCard(null)} title={t('reportCardTab')}>
-        {reportCard && (
-          <dl className="space-y-3 text-sm">
-            <div className="flex justify-between gap-2 border-b border-border pb-2">
-              <dt className="text-muted-foreground">Student</dt>
-              <dd className="font-semibold text-foreground">{reportCard.student}</dd>
-            </div>
-            <div className="flex justify-between gap-2 border-b border-border pb-2">
-              <dt className="text-muted-foreground">Exam</dt>
-              <dd className="font-medium text-foreground">{reportCard.exam}</dd>
-            </div>
-            <div className="flex justify-between gap-2 border-b border-border pb-2">
-              <dt className="text-muted-foreground">Percentage</dt>
-              <dd className="font-bold text-primary">{reportCard.percentage}</dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="text-muted-foreground">Grade</dt>
-              <dd><Badge variant="success">{reportCard.grade}</Badge></dd>
-            </div>
-          </dl>
-        )}
       </Modal>
     </AppShell>
   );

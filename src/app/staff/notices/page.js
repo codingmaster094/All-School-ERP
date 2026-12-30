@@ -1,10 +1,29 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { AppShell } from '@/components/layout/AppShell';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, Badge } from '@/components/ui';
-import { PORTAL_NOTICES } from '@/services/portalService';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  Badge,
+  EmptyState,
+} from '@/components/ui';
 
 export default function StaffNoticesPage() {
+  const [notices, setNotices] = useState([]);
+
+  useEffect(() => {
+    fetch('/api/notices')
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((data) => {
+        if (Array.isArray(data.items)) setNotices(data.items);
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <AppShell role="staff">
       <div className="space-y-6">
@@ -13,22 +32,28 @@ export default function StaffNoticesPage() {
           <p className="mt-1 text-sm text-muted-foreground">School announcements and circulars</p>
         </div>
 
-        <div className="space-y-4">
-          {PORTAL_NOTICES.map((notice) => (
-            <Card key={notice.id}>
-              <CardHeader>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle>{notice.title}</CardTitle>
-                  <Badge variant="primary">{notice.audience}</Badge>
-                </div>
-                <CardDescription>{notice.date}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-foreground">{notice.summary}</p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        {notices.length === 0 ? (
+          <EmptyState title="No notices available" />
+        ) : (
+          <div className="space-y-4">
+            {notices.map((notice) => (
+              <Card key={notice._id}>
+                <CardHeader>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <CardTitle>{notice.title}</CardTitle>
+                    <Badge variant="primary">
+                      {(notice.audienceRoles || []).join(', ') || 'All'}
+                    </Badge>
+                  </div>
+                  <CardDescription>{notice.publishDate}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-foreground">{notice.summary}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
     </AppShell>
   );

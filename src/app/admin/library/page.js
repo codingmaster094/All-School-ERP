@@ -1,51 +1,94 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plus, RotateCcw } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
 import { Button, Input, DataTable, Badge, Modal, Tabs, useToast } from '@/components/ui';
-import { INITIAL_LIBRARY_BOOKS } from '@/services/adminService';
-import { STAFF_LIBRARY_RECORDS } from '@/services/staffService';
 
 export default function AdminLibraryPage() {
   const t = useTranslations('adminModules.library');
   const { toast } = useToast();
-  const [books, setBooks] = useState(INITIAL_LIBRARY_BOOKS);
-  const [issues, setIssues] = useState(STAFF_LIBRARY_RECORDS);
+  const [books, setBooks] = useState([]);
+  const [issues, setIssues] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [bookModal, setBookModal] = useState(false);
-  const [issueModal, setIssueModal] = useState(false);
-  const [bookForm, setBookForm] = useState({ title: '', author: '', category: 'General', copies: '5 / 5' });
-  const [issueForm, setIssueForm] = useState({ book: '', student: '', dueDate: '2027-01-10' });
+  const [bookForm, setBookForm] = useState({ title: '', author: '', category: 'General', totalCopies: '5' });
 
-  const handleAddBook = (e) => {
+  useEffect(() => {
+    Promise.all([
+      fetch('/api/library/books').then((r) => (r.ok ? r.json() : { items: [] })),
+      fetch('/api/library/issues').then((r) => (r.ok ? r.json() : { items: [] })),
+    ])
+      .then(([bData, iData]) => {
+        if (Array.isArray(bData.items)) {
+          setBooks(
+            bData.items.map((b) => ({
+              id: b._id,
+              title: b.title,
+              author: b.author,
+              category: b.category,
+              copies: `${b.availableCopies} / ${b.totalCopies}`,
+              status: b.availableCopies > 0 ? 'Available' : 'Out of Stock',
+            }))
+          );
+        }
+        if (Array.isArray(iData.items)) {
+          setIssues(
+            iData.items.map((i) => ({
+              id: i._id,
+              book: i.bookId?.title || '-',
+              student: i.studentId?.name || '-',
+              dueDate: i.dueDate,
+              status: i.status,
+            }))
+          );
+        }
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleAddBook = async (e) => {
     e.preventDefault();
     if (!bookForm.title.trim()) return;
-    setBooks((prev) => [{ id: `BK-${300 + books.length}`, ...bookForm, status: 'Available' }, ...prev]);
-    setBookModal(false);
-    setBookForm({ title: '', author: '', category: 'General', copies: '5 / 5' });
-    toast({ title: 'Book added to catalog', variant: 'success' });
+    const res = await fetch('/api/library/books', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: bookForm.title,
+        author: bookForm.author,
+        category: bookForm.category,
+        totalCopies: Number(bookForm.totalCopies) || 5,
+      }),
+    });
+    if (res.ok) {
+      const b = await res.json();
+      setBooks((prev) => [
+        {
+          id: b._id,
+          title: b.title,
+          author: b.author,
+          category: b.category,
+          copies: `${b.availableCopies} / ${b.totalCopies}`,
+          status: 'Available',
+        },
+        ...prev,
+      ]);
+      setBookModal(false);
+      setBookForm({ title: '', author: '', category: 'General', totalCopies: '5' });
+      toast({ title: 'Book added to catalog', variant: 'success' });
+    }
   };
 
-  const handleIssue = (e) => {
-    e.preventDefault();
-    if (!issueForm.book.trim() || !issueForm.student.trim()) return;
-    setIssues((prev) => [
-      { id: `ISS-0${issues.length + 1}`, ...issueForm, issuedDate: '2026-12-29', status: 'Issued' },
-      ...prev,
-    ]);
-    setIssueModal(false);
-    setIssueForm({ book: '', student: '', dueDate: '2027-01-10' });
-    toast({ title: 'Book issued', variant: 'success' });
-  };
-
-  const handleReturn = (id) => {
-    setIssues((prev) => prev.map((r) => (r.id === id ? { ...r, status: 'Returned' } : r)));
-    toast({ title: 'Book marked as returned', variant: 'success' });
+  const handleReturn = async (id) => {
+    const res = await fetch(`/api/library/issues/${id}/return`, { method: 'POST' });
+    if (res.ok) {
+      setIssues((prev) => prev.map((r) => (r.id === id ? { ...r, status: 'Returned' } : r)));
+      toast({ title: 'Book marked as returned', variant: 'success' });
+    }
   };
 
   const bookColumns = [
-    { key: 'id', label: 'Book ID' },
     { key: 'title', label: 'Title' },
     { key: 'author', label: 'Author' },
     { key: 'category', label: 'Category' },
@@ -54,7 +97,6 @@ export default function AdminLibraryPage() {
   ];
 
   const issueColumns = [
-    { key: 'id', label: 'Issue ID' },
     { key: 'book', label: 'Book Title' },
     { key: 'student', label: 'Student' },
     { key: 'dueDate', label: 'Due Date' },
@@ -79,8 +121,8 @@ export default function AdminLibraryPage() {
   ];
 
   const tabItems = [
-    { value: 'catalog', label: t('catalogTab'), content: <DataTable columns={bookColumns} data={books} /> },
-    { value: 'issues', label: t('issueTab'), content: <DataTable columns={issueColumns} data={issues} /> },
+    { value: 'catalog', label: t('catalogTab'), content: <DataTable columns={bookColumns} data={books} loading={loading} /> },
+    { value: 'issues', label: t('issueTab'), content: <DataTable columns={issueColumns} data={issues} loading={loading} /> },
   ];
 
   return (
@@ -91,16 +133,10 @@ export default function AdminLibraryPage() {
             <h1 className="text-2xl font-bold tracking-tight text-foreground">{t('title')}</h1>
             <p className="mt-1 text-sm text-muted-foreground">{t('subtitle')}</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => setIssueModal(true)}>
-              <Plus className="h-4 w-4" />
-              {t('issueBook')}
-            </Button>
-            <Button onClick={() => setBookModal(true)}>
-              <Plus className="h-4 w-4" />
-              {t('addBook')}
-            </Button>
-          </div>
+          <Button onClick={() => setBookModal(true)}>
+            <Plus className="h-4 w-4" />
+            {t('addBook')}
+          </Button>
         </div>
 
         <Tabs items={tabItems} defaultValue="catalog" />
@@ -111,21 +147,10 @@ export default function AdminLibraryPage() {
           <Input label="Book Title" required value={bookForm.title} onChange={(e) => setBookForm({ ...bookForm, title: e.target.value })} />
           <Input label="Author" required value={bookForm.author} onChange={(e) => setBookForm({ ...bookForm, author: e.target.value })} />
           <Input label="Category" value={bookForm.category} onChange={(e) => setBookForm({ ...bookForm, category: e.target.value })} />
+          <Input label="Total Copies" type="number" value={bookForm.totalCopies} onChange={(e) => setBookForm({ ...bookForm, totalCopies: e.target.value })} />
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setBookModal(false)}>Cancel</Button>
             <Button type="submit">{t('addBook')}</Button>
-          </div>
-        </form>
-      </Modal>
-
-      <Modal open={issueModal} onClose={() => setIssueModal(false)} title={t('issueBook')}>
-        <form onSubmit={handleIssue} className="space-y-4">
-          <Input label="Book Title" required value={issueForm.book} onChange={(e) => setIssueForm({ ...issueForm, book: e.target.value })} />
-          <Input label="Student Name & Class" required value={issueForm.student} onChange={(e) => setIssueForm({ ...issueForm, student: e.target.value })} />
-          <Input label="Due Date" type="date" value={issueForm.dueDate} onChange={(e) => setIssueForm({ ...issueForm, dueDate: e.target.value })} />
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" onClick={() => setIssueModal(false)}>Cancel</Button>
-            <Button type="submit">{t('issueBook')}</Button>
           </div>
         </form>
       </Modal>
