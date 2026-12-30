@@ -42,6 +42,7 @@ export default function StudentsPage() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [editingDbId, setEditingDbId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [createdCreds, setCreatedCreds] = useState(null);
@@ -101,6 +102,7 @@ export default function StudentsPage() {
 
   const openEdit = (student) => {
     setEditingId(student.id);
+    setEditingDbId(student._id || null);
     setForm({
       name: student.name,
       rollNo: student.rollNo,
@@ -111,6 +113,7 @@ export default function StudentsPage() {
       gender: student.gender || 'Male',
       dob: student.dob || '',
       address: student.address || '',
+      avatarUrl: student.avatarUrl || '',
       status: student.status,
     });
     setFormOpen(true);
@@ -121,6 +124,21 @@ export default function StudentsPage() {
     if (!form.name.trim()) return;
 
     if (editingId) {
+      if (editingDbId) {
+        await fetch(`/api/students/${editingDbId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: form.name,
+            gender: form.gender,
+            dob: form.dob,
+            phone: form.phone,
+            address: form.address,
+            avatarUrl: form.avatarUrl,
+            status: form.status,
+          }),
+        });
+      }
       setStudents((prev) =>
         prev.map((s) => (s.id === editingId ? { ...s, ...form } : s))
       );

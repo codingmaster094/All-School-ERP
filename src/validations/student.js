@@ -23,6 +23,7 @@ export const updateStudentSchema = z.object({
   dob: z.string().trim().optional(),
   phone: z.string().trim().optional(),
   address: z.string().trim().optional(),
+  avatarUrl: z.string().trim().optional(),
   status: z.enum(['Active', 'Inactive']).optional(),
 });
 
