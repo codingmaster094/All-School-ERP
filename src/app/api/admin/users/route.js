@@ -1,9 +1,19 @@
 import { NextResponse } from 'next/server';
+import bcrypt from 'bcryptjs';
+import { z } from 'zod';
 import { requireRole } from '@/lib/permissions';
 import { User } from '@/models/User';
 import { Student } from '@/models/Student';
 import { Parent } from '@/models/Parent';
 import { Employee } from '@/models/Employee';
+
+const createUserSchema = z.object({
+  loginId: z.string().min(3).max(40),
+  email: z.string().email().optional().or(z.literal('')),
+  role: z.enum(['admin', 'teacher', 'student', 'parent', 'staff']),
+  staffType: z.enum(['accountant', 'librarian', 'receptionist', 'transport']).optional().nullable(),
+  password: z.string().min(6).max(100),
+});
 
 export async function GET() {
   const { user, errorResponse } = await requireRole(['admin']);
@@ -42,4 +52,48 @@ export async function GET() {
       status: u.status,
     })),
   });
+}
+
+export async function POST(req) {
+  const { user, errorResponse } = await requireRole(['admin']);
+  if (errorResponse) return errorResponse;
+
+  const body = await req.json().catch(() => ({}));
+  const parsed = createUserSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: 'Invalid user data' }, { status: 400 });
+  }
+
+  const { loginId, email, role, staffType, password } = parsed.data;
+  const exists = await User.findOne({ loginId }).lean();
+  if (exists) {
+    return NextResponse.json({ error: 'Login ID already exists' }, { status: 409 });
+  }
+
+  const passwordHash = await bcrypt.hash(password, 10);
+  const created = await User.create({
+    schoolId: user.schoolId,
+    loginId,
+    email: email || undefined,
+    role,
+    staffType: role === 'staff' ? staffType || 'receptionist' : undefined,
+    passwordHash,
+    status: 'Active',
+    mustChangePassword: true,
+  });
+
+  return NextResponse.json(
+    {
+      item: {
+        id: created._id.toString(),
+        loginId: created.loginId,
+        name: created.role === 'admin' ? 'Administrator' : '-',
+        email: created.email || '-',
+        role: created.role,
+        staffType: created.staffType || null,
+        status: created.status,
+      },
+    },
+    { status: 201 }
+  );
 }
