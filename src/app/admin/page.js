@@ -28,6 +28,7 @@ import {
   CartesianGrid,
 } from 'recharts';
 import { AppShell } from '@/components/layout/AppShell';
+import { UpcomingEventsWidget } from '@/components/dashboard/UpcomingEventsWidget';
 import {
   StatCard,
   Card,
@@ -547,6 +548,9 @@ export default function AdminDashboardPage() {
             </CardContent>
           </Card>
         </div>
+
+        {/* Upcoming Events + Calendar */}
+        <UpcomingEventsWidget role="admin" />
 
         {/* Recent Activity */}
         <Card>

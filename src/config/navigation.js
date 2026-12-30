@@ -18,6 +18,7 @@ import {
   UserPlus,
   Briefcase,
   CalendarOff,
+  CalendarDays,
   Wallet,
   BarChart3,
 } from 'lucide-react';
@@ -38,6 +39,7 @@ export const ROLE_NAVIGATION = {
     { key: 'fees', href: '/admin/fees', icon: CreditCard },
     { key: 'exams', href: '/admin/exams', icon: FileSpreadsheet },
     { key: 'notices', href: '/admin/notices', icon: Bell },
+    { key: 'calendar', href: '/admin/calendar', icon: CalendarDays },
     { key: 'leave', href: '/admin/leave', icon: CalendarOff },
     { key: 'library', href: '/admin/library', icon: Library },
     { key: 'transport', href: '/admin/transport', icon: Bus },
@@ -53,6 +55,7 @@ export const ROLE_NAVIGATION = {
     { key: 'marks', href: '/teacher/marks', icon: Award },
     { key: 'timetable', href: '/teacher/timetable', icon: Clock },
     { key: 'notices', href: '/teacher/notices', icon: Bell },
+    { key: 'calendar', href: '/teacher/calendar', icon: CalendarDays },
     { key: 'leave', href: '/teacher/leave', icon: CalendarOff },
     { key: 'salary', href: '/teacher/salary', icon: Wallet },
     { key: 'profile', href: '/teacher/profile', icon: UserCheck },
@@ -66,6 +69,7 @@ export const ROLE_NAVIGATION = {
     { key: 'fees', href: '/student/fees', icon: CreditCard },
     { key: 'library', href: '/student/library', icon: Library },
     { key: 'notices', href: '/student/notices', icon: Bell },
+    { key: 'calendar', href: '/student/calendar', icon: CalendarDays },
     { key: 'profile', href: '/student/profile', icon: UserCheck },
   ],
   parent: [
@@ -76,6 +80,7 @@ export const ROLE_NAVIGATION = {
     { key: 'fees', href: '/parent/fees', icon: CreditCard },
     { key: 'transport', href: '/parent/transport', icon: Bus },
     { key: 'notices', href: '/parent/notices', icon: Bell },
+    { key: 'calendar', href: '/parent/calendar', icon: CalendarDays },
     { key: 'profile', href: '/parent/profile', icon: UserCheck },
   ],
   staff: [
@@ -83,6 +88,7 @@ export const ROLE_NAVIGATION = {
     { key: 'attendance', href: '/staff/attendance', icon: CalendarCheck },
     { key: 'leave', href: '/staff/leave', icon: CalendarOff },
     { key: 'notices', href: '/staff/notices', icon: Bell },
+    { key: 'calendar', href: '/staff/calendar', icon: CalendarDays },
     { key: 'salary', href: '/staff/salary', icon: Wallet },
     { key: 'profile', href: '/staff/profile', icon: UserCheck },
   ],
