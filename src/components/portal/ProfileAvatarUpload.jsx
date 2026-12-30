@@ -45,12 +45,12 @@ export function ProfileAvatarUpload() {
   return (
     <div className="flex items-center gap-4">
       <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-primary-soft text-primary">
-        {avatarUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={avatarUrl} alt="Profile avatar" className="h-full w-full object-cover" />
-        ) : (
-          <User className="h-7 w-7" />
-        )}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={avatarUrl || '/images/default-avatar.svg'}
+          alt="Profile avatar"
+          className="h-full w-full object-cover"
+        />
       </div>
       <div>
         <input

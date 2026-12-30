@@ -52,12 +52,12 @@ export function ProfileMenu({ role = 'admin' }) {
         className="flex min-h-[44px] items-center gap-2 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted cursor-pointer"
       >
         <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-primary-soft text-primary">
-          {avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
-          ) : (
-            <User className="h-4 w-4" />
-          )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={avatarUrl || '/images/default-avatar.svg'}
+            alt="Avatar"
+            className="h-full w-full object-cover"
+          />
         </span>
         <span className="hidden sm:inline max-w-[120px] truncate">{roleLabel}</span>
         <ChevronDown className="h-4 w-4 text-muted-foreground" />
