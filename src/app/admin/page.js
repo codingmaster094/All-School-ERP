@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   GraduationCap,
-  CalendarCheck,
+  Users,
   IndianRupee,
   AlertCircle,
   UserPlus,
@@ -58,15 +58,11 @@ export default function AdminDashboardPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const chartData = [
-    {
-      name: 'Collected',
-      amount: Math.round((stats?.feeCollectionPaise || 0) / 100),
-    },
-    {
-      name: 'Pending',
-      amount: Math.round((stats?.pendingDuesPaise || 0) / 100),
-    },
+  const overviewChartData = [
+    { name: 'Students', count: stats?.totalStudents ?? 0 },
+    { name: 'Parents', count: stats?.totalParents ?? 0 },
+    { name: 'Classes', count: stats?.totalClasses ?? 0 },
+    { name: 'Teachers', count: stats?.totalTeachers ?? 0 },
   ];
 
   return (
@@ -79,7 +75,7 @@ export default function AdminDashboardPage() {
               Welcome back, Administrator
             </h1>
             <p className="mt-1 text-sm text-indigo-100">
-              Here is a live summary of your school&apos;s students, attendance, and fees.
+              Here is a live summary of your school&apos;s students, faculty, and fees.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -93,6 +89,12 @@ export default function AdminDashboardPage() {
               <Button variant="secondary" size="sm">
                 <CreditCard className="h-4 w-4" />
                 Fees
+              </Button>
+            </Link>
+            <Link href="/admin/notices">
+              <Button variant="secondary" size="sm">
+                <Bell className="h-4 w-4" />
+                Notices
               </Button>
             </Link>
           </div>
@@ -112,13 +114,13 @@ export default function AdminDashboardPage() {
               title="Total Students"
               value={String(stats?.totalStudents ?? 0)}
               icon={GraduationCap}
-              subtitle="active enrollments"
+              subtitle={`${stats?.totalClasses ?? 0} active classes`}
             />
             <StatCard
-              title="Today's Attendance"
-              value={String(stats?.todayAttendanceCount ?? 0)}
-              icon={CalendarCheck}
-              subtitle="students present today"
+              title="Teachers"
+              value={String(stats?.totalTeachers ?? 0)}
+              icon={Users}
+              subtitle={`${stats?.totalParents ?? 0} linked parents`}
             />
             <StatCard
               title="Fee Collection"
@@ -139,17 +141,17 @@ export default function AdminDashboardPage() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <Card className="lg:col-span-2">
             <CardHeader>
-              <CardTitle>Fee Collection Overview (INR)</CardTitle>
-              <CardDescription>Captured vs pending dues across all invoices</CardDescription>
+              <CardTitle>School Strength Overview</CardTitle>
+              <CardDescription>Live counts of students, parents, classes, and teachers</CardDescription>
             </CardHeader>
             <CardContent className="h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData}>
+                <BarChart data={overviewChartData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                   <XAxis dataKey="name" stroke="var(--muted-foreground)" fontSize={12} />
-                  <YAxis stroke="var(--muted-foreground)" fontSize={12} />
+                  <YAxis stroke="var(--muted-foreground)" fontSize={12} allowDecimals={false} />
                   <Tooltip />
-                  <Bar dataKey="amount" fill="var(--primary)" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="count" fill="var(--primary)" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>

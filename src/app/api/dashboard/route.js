@@ -17,22 +17,33 @@ export async function GET() {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
 
   if (user.role === 'admin') {
-    const [totalStudents, todayPresent, feeAgg, pendingAgg] = await Promise.all([
-      Student.countDocuments({ schoolId, status: 'Active' }),
-      Attendance.countDocuments({ schoolId, date: today, status: 'Present' }),
-      Payment.aggregate([
-        { $match: { schoolId, status: 'Captured' } },
-        { $group: { _id: null, total: { $sum: '$amountPaise' } } },
-      ]),
-      FeeInvoice.aggregate([
-        { $match: { schoolId, status: 'Pending' } },
-        { $group: { _id: null, total: { $sum: '$amountPaise' } } },
-      ]),
-    ]);
+    const { Employee } = await import('@/models/Employee');
+    const { Class } = await import('@/models/Class');
+    const { Parent } = await import('@/models/Parent');
+
+    const [totalStudents, totalTeachers, totalClasses, totalParents, todayPresent, feeAgg, pendingAgg] =
+      await Promise.all([
+        Student.countDocuments({ schoolId, status: 'Active' }),
+        Employee.countDocuments({ schoolId, type: 'teacher', status: 'Active' }),
+        Class.countDocuments({ schoolId, status: 'Active' }),
+        Parent.countDocuments({ schoolId, status: 'Active' }),
+        Attendance.countDocuments({ schoolId, date: today, status: 'Present' }),
+        Payment.aggregate([
+          { $match: { schoolId, status: 'Captured' } },
+          { $group: { _id: null, total: { $sum: '$amountPaise' } } },
+        ]),
+        FeeInvoice.aggregate([
+          { $match: { schoolId, status: 'Pending' } },
+          { $group: { _id: null, total: { $sum: '$amountPaise' } } },
+        ]),
+      ]);
 
     return NextResponse.json({
       role: 'admin',
       totalStudents,
+      totalTeachers,
+      totalClasses,
+      totalParents,
       todayAttendanceCount: todayPresent,
       feeCollectionPaise: feeAgg[0]?.total || 0,
       pendingDuesPaise: pendingAgg[0]?.total || 0,
