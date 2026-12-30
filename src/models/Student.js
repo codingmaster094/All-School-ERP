@@ -11,6 +11,7 @@ const StudentSchema = new mongoose.Schema(
     phone: { type: String, trim: true },
     address: { type: String, trim: true },
     parentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Parent', index: true },
+    avatarUrl: { type: String, trim: true, default: '' },
     status: { type: String, enum: ['Active', 'Inactive'], default: 'Active' },
   },
   { timestamps: true }

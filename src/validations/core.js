@@ -36,6 +36,7 @@ export const employeeSchema = z.object({
   subject: z.string().trim().optional().default(''),
   phone: z.string().trim().optional().default(''),
   email: z.string().trim().email('Invalid email').optional().or(z.literal('')),
+  avatarUrl: z.string().trim().optional().default(''),
   status: z.enum(['Active', 'Inactive', 'On Leave']).optional().default('Active'),
 });
 

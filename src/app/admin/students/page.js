@@ -16,6 +16,7 @@ import {
   useToast,
 } from '@/components/ui';
 import { INITIAL_STUDENTS } from '@/services/adminService';
+import { AdminAvatarField } from '@/components/admin/AdminAvatarField';
 
 const EMPTY_FORM = {
   name: '',
@@ -27,6 +28,7 @@ const EMPTY_FORM = {
   gender: 'Male',
   dob: '',
   address: '',
+  avatarUrl: '',
   status: 'Active',
 };
 
@@ -310,6 +312,10 @@ export default function StudentsPage() {
         title={editingId ? 'Edit Student' : 'Add Student'}
       >
         <form id="student-form" onSubmit={handleSave} className="space-y-4">
+          <AdminAvatarField
+            value={form.avatarUrl}
+            onChange={(url) => setForm({ ...form, avatarUrl: url })}
+          />
           <Input
             label="Full Name"
             required

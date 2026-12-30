@@ -13,6 +13,7 @@ export const createStudentSchema = z.object({
   parentName: z.string().trim().min(1, 'Parent name is required'),
   parentPhone: z.string().trim().min(10, 'Parent mobile is required'),
   parentEmail: z.string().trim().email('Invalid email').optional().or(z.literal('')),
+  avatarUrl: z.string().trim().optional().default(''),
   status: z.enum(['Active', 'Inactive']).optional().default('Active'),
 });
 

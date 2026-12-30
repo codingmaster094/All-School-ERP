@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Plus, Search } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
+import { AdminAvatarField } from '@/components/admin/AdminAvatarField';
 import {
   Button,
   Input,
@@ -168,6 +169,10 @@ export default function StaffPage() {
 
       <Modal open={open} onClose={() => setOpen(false)} title="Add Staff Member">
         <form onSubmit={handleAdd} className="space-y-4">
+          <AdminAvatarField
+            value={form.avatarUrl}
+            onChange={(url) => setForm({ ...form, avatarUrl: url })}
+          />
           <Input
             label="Full Name"
             required
