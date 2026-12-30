@@ -44,6 +44,7 @@ export default function StaffPage() {
               role: item.staffType || 'staff',
               department: item.department || '-',
               phone: item.phone || '-',
+              avatarUrl: item.avatarUrl || '',
               status: item.status,
             }))
           );
@@ -81,6 +82,7 @@ export default function StaffPage() {
           role: emp.staffType || 'staff',
           department: emp.department || '-',
           phone: emp.phone || '-',
+          avatarUrl: emp.avatarUrl || form.avatarUrl || '',
           status: emp.status || 'Active',
         },
         ...prev,

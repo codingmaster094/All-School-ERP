@@ -44,6 +44,7 @@ export default function TeachersPage() {
               subject: t.subject || '-',
               phone: t.phone || '-',
               email: t.email || '-',
+              avatarUrl: t.avatarUrl || '',
               status: t.status,
             }))
           );
@@ -81,6 +82,7 @@ export default function TeachersPage() {
           subject: emp.subject || '-',
           phone: emp.phone || '-',
           email: emp.email || '-',
+          avatarUrl: emp.avatarUrl || form.avatarUrl || '',
           status: emp.status || 'Active',
         },
         ...prev,

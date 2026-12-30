@@ -64,6 +64,7 @@ export default function StudentsPage() {
               gender: s.gender,
               dob: s.dob,
               address: s.address,
+              avatarUrl: s.avatarUrl || '',
               status: s.status,
             }))
           );
@@ -160,6 +161,7 @@ export default function StudentsPage() {
             section: form.section,
             parentName: form.parentName,
             phone: form.phone,
+            avatarUrl: s.avatarUrl || form.avatarUrl || '',
             status: s.status || 'Active',
           },
           ...prev,
