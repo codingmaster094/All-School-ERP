@@ -106,6 +106,7 @@ export default function AdminSettingsPage() {
 
   const userColumns = [
     { key: 'loginId', label: 'Login ID' },
+    { key: 'name', label: 'Name' },
     {
       key: 'role',
       label: 'Role',
