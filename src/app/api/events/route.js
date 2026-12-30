@@ -62,7 +62,7 @@ export async function GET(req) {
   if (user.role !== 'admin') {
     const orClauses = [{ audienceScope: 'all' }, { audienceRoles: user.role }];
     if (userClassIds.length) orClauses.push({ classIds: { $in: userClassIds } });
-    if (user.role === 'teacher') orClauses.push({ createdBy: user.userId });
+    if (user.role === 'teacher') orClauses.push({ createdBy: user._id });
     eventQuery.$or = orClauses;
   }
 
@@ -87,7 +87,7 @@ export async function GET(req) {
     audienceScope: e.audienceScope,
     createdBy: String(e.createdBy),
     source: 'event',
-    canEdit: user.role === 'admin' || (user.role === 'teacher' && String(e.createdBy) === String(user.userId)),
+    canEdit: user.role === 'admin' || (user.role === 'teacher' && String(e.createdBy) === String(user._id)),
   }));
 
   for (const ex of exams) {
@@ -183,7 +183,7 @@ export async function POST(req) {
     ...data,
     endDate: data.endDate || data.startDate,
     schoolId: user.schoolId,
-    createdBy: user.userId,
+    createdBy: user._id,
     status: 'Active',
   });
 

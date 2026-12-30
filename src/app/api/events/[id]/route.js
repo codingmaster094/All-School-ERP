@@ -24,7 +24,7 @@ export async function PATCH(req, { params }) {
   if (!event) {
     return NextResponse.json({ error: 'Event not found' }, { status: 404 });
   }
-  if (user.role === 'teacher' && String(event.createdBy) !== String(user.userId)) {
+  if (user.role === 'teacher' && String(event.createdBy) !== String(user._id)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
@@ -48,7 +48,7 @@ export async function DELETE(_req, { params }) {
   if (!event) {
     return NextResponse.json({ error: 'Event not found' }, { status: 404 });
   }
-  if (user.role === 'teacher' && String(event.createdBy) !== String(user.userId)) {
+  if (user.role === 'teacher' && String(event.createdBy) !== String(user._id)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
