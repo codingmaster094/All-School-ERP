@@ -208,13 +208,13 @@ export default function AdminDashboardPage() {
                   </div>
                 ) : (
                   <div className="flex flex-wrap gap-2">
-                    {stats.unmarkedClasses.slice(0, 8).map((cls) => (
+                    {stats.unmarkedClasses.map((cls) => (
                       <Link
                         key={cls._id}
                         href={`/admin/attendance?classId=${cls._id}`}
-                        className="inline-flex items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-700 hover:bg-amber-500/20 dark:text-amber-300"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-200 dark:hover:bg-amber-900/60"
                       >
-                        <Clock className="h-3 w-3" />
+                        <Clock className="h-3.5 w-3.5 shrink-0" />
                         {cls.name}
                       </Link>
                     ))}
